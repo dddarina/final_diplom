@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import Footer from './components/Footer/Footer';
 import Home from './pages/Home/Home';
 import TrainSelection from './pages/TrainSelection/TrainSelection';
@@ -11,7 +11,7 @@ import OrderSuccess from './pages/OrderSuccess/OrderSuccess';
 
 function App() {
     return (
-        <BrowserRouter>
+        <HashRouter>
             <main>
                 <Routes>
                     <Route path="/" element={<Home />} />
@@ -24,7 +24,7 @@ function App() {
                 </Routes>
             </main>
             <Footer />
-        </BrowserRouter>
+        </HashRouter>
     );
 }
 

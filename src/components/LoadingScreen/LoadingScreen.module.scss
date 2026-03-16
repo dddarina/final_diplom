@@ -1,0 +1,115 @@
+.loadingContainer {
+  position: relative;
+  background-color: #3e3c41;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+  flex: 1;
+
+  &.fullScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1000;
+    flex: none; 
+  }
+}
+
+.centerContent {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  color: #fff;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 260px;
+  margin-bottom: 450px;
+  color: #928F94;
+}
+
+.trainMoving {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 300px;     
+  height: 150px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  animation: moveTrain 3s infinite ease-in-out;
+}
+
+@keyframes moveTrain {
+  0% {
+    left: -10%;
+    transform: translateY(-50%) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    left: 20%;
+    transform: translateY(-50%) scale(0.6);
+    opacity: 0.8;
+  }
+  50% {
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  75% {
+    left: 80%;
+    transform: translateY(-50%) scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    left: 110%;
+    transform: translateY(-50%) scale(0.2);
+    opacity: 0;
+  }
+}
+
+
+.lineMoving {
+  position: absolute;
+  top: 55%;
+  right: 0%;
+  width: 310px;
+  height: 2px;
+  opacity: 0;
+  color: #FFCA62;
+  animation: moveLine 3s infinite ease-in-out;
+}
+
+@keyframes moveLine {
+  0% {
+    right: -10%;
+    transform: translateY(-50%) scaleX(0.2);
+    opacity: 0;
+  }
+  25% {
+    right: 25%;
+    transform: translateY(-50%) scaleX(0.6);
+    opacity: 0.8;
+  }
+  50% {
+    right: 50%;
+    transform: translate(50%, -50%) scaleX(1);
+    opacity: 1;
+  }
+  75% {
+    right: 75%;
+    transform: translateY(-50%) scaleX(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    right: 110%;
+    transform: translateY(-50%) scaleX(0.2);
+    opacity: 0;
+  }
+}

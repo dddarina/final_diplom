@@ -1,0 +1,59 @@
+.noResultsContainer {
+  position: relative;
+  background-color: #3e3c41;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+  flex: 1;
+
+  &.fullScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1000;
+    flex: none;
+  }
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+          text-transform: uppercase;
+  margin-top: 260px;
+  margin-bottom: 450px;
+  color: #928F94;
+}
+
+.trainNoResults {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 300px;
+  height: 150px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  transform: translate(-50%, -50%);
+}
+
+.lineNoResults {
+  position: absolute;
+  top: 55%; 
+  left: 50%;
+  width: 310px;
+  height: 4px;
+  background-color: #FCDC9D;
+  transform: translate(-50%, -50%);
+}

@@ -1,0 +1,116 @@
+.last_tickets {
+  border-radius: 4px;
+  padding: 0 20px 20px 0;
+  margin-top: 85px;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 500;
+  color: #000000;
+  margin-bottom: 26px;
+  text-transform: uppercase;
+}
+
+.tickets_list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ticket_card {
+  background-color: #fff;
+  width: 360px;
+  border: 1px solid #C4C4C4;
+  height: 161px;
+  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+  padding: 13px 18px 18px 18px;
+}
+
+.cities {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 400;
+  color: #3E3C41;
+}
+
+.city_left {
+  text-align: left;
+}
+
+.city_right {
+  text-align: right;
+}
+
+.stations {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  color: #928F94;
+}
+
+.ticket_footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 40px;
+  gap: 165px;
+}
+
+.amenities {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.amenity_icon {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0.6);
+  /* серый цвет */
+}
+
+.coffee_icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coffee_cup {
+  width: 18px;
+  height: 18px;
+  filter: brightness(1);
+}
+
+.coffee_line {
+  position: absolute;
+  bottom: 0;
+  left: -1px;
+  width: 16px;
+  height: 2px;
+  background-color: #aaa;
+  border-radius: 1px;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 36px;
+  font-weight: 700;
+  color: #FFA800;
+}
+
+.ruble_icon {
+  width: 20px;
+  height: 25px;
+}
+.price_span {
+  font-weight: 400;
+  font-size: 16px;
+  color: #928F94;
+}

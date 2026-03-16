@@ -1,0 +1,311 @@
+.train_card {
+  display: flex;
+  height: auto;
+  width: 959px;
+  background-color: #fff;
+  border: 1px solid #C4C4C4;
+  box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
+  margin-bottom: 25px;
+  overflow: hidden;
+
+  &__left {
+    width: 197px;
+    background-color: #E4E0E9;
+    padding: 0 26px 0 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__train_icon {
+    width: 86px;
+    height: 86px;
+    margin: 0 0 15px 15px;
+  }
+
+  &__train_name {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: center;
+    color: #3E3C41;
+  }
+
+  &__route {
+    flex-wrap: wrap;
+    text-align: left;
+    font-size: 16px;
+    display: flex;
+    font-weight: 400;
+    color: #3E3C41;
+
+    .train_card__city {
+      white-space: nowrap;
+    }
+
+    .train_card__route_arrow {
+      margin-top: 6px;
+      margin-left: 3px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &__direction {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed #E5E5E5;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  &__direction_header {
+    margin-bottom: 15px;
+  }
+
+  &__times {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  &__time {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2D2B2F;
+  }
+
+  &__station {
+    font-size: 16px;
+    color: #928F94;
+  }
+
+  &__city_small {
+    font-size: 18px;
+    color: #2D2B2F;
+  }
+
+  &__duration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 14px;
+    color: #928F94;
+    gap: 5px;
+  }
+
+  &__right {
+    padding: 30px 20px 0 10px;
+    border-left: 1px dashed #E5E5E5;
+  }
+
+  &__seat_blocks {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__seat_types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  &__seat_type {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+  }
+
+  &__seat_name {
+    font-weight: 400;
+    font-size: 16px;
+    color: #3E3C41;
+  }
+
+  &__seat_price {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #2D2B2F;
+  }
+
+  &__ruble_icon {
+    width: 16px;
+    height: 19px;
+  }
+
+  &__price_span {
+    font-size: 16px;
+    font-weight: 400;
+    color: #928F94;
+  }
+
+  &__button_wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  &__select_button {
+    background-color: #FFA800;
+    color: #FFFFFF;
+    border: none;
+    padding: 1px 12px;
+    font-size: 24px;
+    font-weight: 700;
+    border-radius: 5px;
+    text-align: center;
+    width: 228px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+}
+
+.train_card__center {
+  display: grid;
+  grid-template-columns: 1.4fr 1.4fr 2.2fr;
+  gap: 15px;
+  padding: 49px 40px 85px 38px;
+}
+
+.train_card__center img {
+  width: 30px;
+  height: 20px;
+}
+
+.train_card__duration_cell {
+  align-items: center;
+  font-size: 18px;
+  font-weight: 400;
+  color: #928F94;
+  display: flex;
+  flex-direction: column;
+}
+
+.train_card__duration_arrow.reversed {
+  transform: rotate(180deg);
+}
+
+.train_card__time_cell:first-child {
+  text-align: left;
+}
+
+.train_card__time_cell:last-child {
+  text-align: left;
+}
+
+.seat_type_wrapper {
+  position: relative;
+  display: inline-block;
+
+  &:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.seat_count {
+  position: relative;
+  cursor: help;
+  font-size: 16px;
+  font-weight: 500;
+  color: #FFA800;
+}
+
+.train_card__seat_types_grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.train_card__seat_row {
+  display: grid;
+  grid-template-columns: 80px 20px minmax(110px, 2fr);
+  align-items: center;
+  margin-left: 10px;
+  margin-bottom: 17px;
+  gap: 15px;
+}
+
+.train_card__amenities {
+  display: flex;
+  gap: 20px;
+  margin: 25px 10px 15px 0;
+  justify-content: flex-end;
+}
+
+.amenity_icon {
+  width: 20px;
+  height: 20px;
+  filter: brightness(0.9); 
+}
+
+.seat_count {
+  position: relative;
+  cursor: help;
+  font-weight: 600;
+  color: #FFA800;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  background-color: #333;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  white-space: nowrap;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+  }
+}
+
+.coffee_icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+}
+
+.coffee_cup {
+  width: 18px;
+  height: 18px;
+  filter: brightness(1); 
+}
+
+.coffee_line {
+  position: absolute;
+  bottom: 0px;
+  left: -2px;
+  width: 20px;
+  height: 2px;
+  background-color: #928F94; 
+  border-radius: 1px;
+}

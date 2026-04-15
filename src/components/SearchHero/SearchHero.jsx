@@ -1,117 +1,38 @@
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import styles from '../../pages/SearchResults/SearchResultsPage.module.scss';
-import locationIcon from '../../assets/location-icon.svg';
-import calendarIcon from '../../assets/calendar-icon.svg';
-import swapIcon from '../../assets/swap-icon.svg';
-import searchBg from '../../assets/search-bg.png';
+
+import React, { useState, useEffect, useRef } from 'react';
 import Header from '../Header/Header';
+import DirectionInput from './DirectionInput';
+import DateRangePicker from './DateRangePicker';
+import { formatDate, saveToSession, loadFromSession } from './SearchHero.utils';
+import styles from '../../pages/SearchResults/SearchResultsPage.module.scss';
+import searchBg from '../../assets/search-bg.png';
 
-const API_BASE_URL = 'https://students.netoservices.ru/fe-diplom';
-
-const SearchHero = ({
-    fromCity,
-    setFromCity,
-    toCity,
-    setToCity,
-    dateStart,
-    setDateStart,
-    dateEnd,
-    setDateEnd,
-    formLoading,
-    onSubmit,
-}) => {
-    const [searchParams] = useSearchParams();
-
-    const [fromSuggestions, setFromSuggestions] = useState([]);
-    const [toSuggestions, setToSuggestions] = useState([]);
-    const [showFromSuggestions, setShowFromSuggestions] = useState(false);
-    const [showToSuggestions, setShowToSuggestions] = useState(false);
-    const [fromLoadingSuggestions, setFromLoadingSuggestions] = useState(false);
-    const [toLoadingSuggestions, setToLoadingSuggestions] = useState(false);
+const SearchHero = ({ fromCity, setFromCity, toCity, setToCity, dateStart, setDateStart, dateEnd, setDateEnd, formLoading, onSubmit }) => {
+    const [startDateInput, setStartDateInput] = useState('');
+    const [endDateInput, setEndDateInput] = useState('');
+    const startInputRef = useRef(null);
+    const endInputRef = useRef(null);
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            if (fromCity.length >= 2) {
-                fetchSuggestions(fromCity, setFromSuggestions, setFromLoadingSuggestions);
-            } else {
-                setFromSuggestions([]);
-            }
-        }, 150);
-        return () => clearTimeout(timer);
-    }, [fromCity]);
-
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            if (toCity.length >= 2) {
-                fetchSuggestions(toCity, setToSuggestions, setToLoadingSuggestions);
-            } else {
-                setToSuggestions([]);
-            }
-        }, 150);
-        return () => clearTimeout(timer);
-    }, [toCity]);
-
-    const fetchSuggestions = async (query, setSuggestions, setLoading) => {
-        setLoading(true);
-        try {
-            const response = await fetch(`${API_BASE_URL}/routes/cities?name=${encodeURIComponent(query)}`);
-            const data = await response.json();
-            setSuggestions(data || []);
-        } catch (error) {
-            console.error('Ошибка загрузки городов:', error);
-        } finally {
-            setLoading(false);
+        if (!fromCity) {
+            const saved = sessionStorage.getItem('search_fromCity');
+            if (saved) setFromCity(saved);
         }
-    };
+        if (!toCity) {
+            const saved = sessionStorage.getItem('search_toCity');
+            if (saved) setToCity(saved);
+        }
+        if (!dateStart) loadFromSession('search_dateStart', setDateStart);
+        if (!dateEnd) loadFromSession('search_dateEnd', setDateEnd);
+    }, []);
 
-    const capitalizeEachWord = (str) => {
-        if (!str) return '';
-        return str.split(' ').map(word => {
-            if (word.length === 0) return word;
-            return word.toUpperCase();
-        }).join(' ');
-    };
+    useEffect(() => { saveToSession('search_fromCity', fromCity); }, [fromCity]);
+    useEffect(() => { saveToSession('search_toCity', toCity); }, [toCity]);
+    useEffect(() => { saveToSession('search_dateStart', dateStart?.toISOString()); }, [dateStart]);
+    useEffect(() => { saveToSession('search_dateEnd', dateEnd?.toISOString()); }, [dateEnd]);
 
-    const handleFromCityChange = (e) => {
-        setFromCity(capitalizeEachWord(e.target.value));
-    };
-
-    const handleToCityChange = (e) => {
-        setToCity(capitalizeEachWord(e.target.value));
-    };
-
-    const handleSelectFrom = (city) => {
-        setFromCity(capitalizeEachWord(city.name));
-        setFromSuggestions([]);
-        setShowFromSuggestions(false);
-    };
-
-    const handleSelectTo = (city) => {
-        setToCity(capitalizeEachWord(city.name));
-        setToSuggestions([]);
-        setShowToSuggestions(false);
-    };
-
-    const handleSwap = () => {
-        setFromCity(toCity);
-        setToCity(fromCity);
-    };
-
-    const CustomDateInput = ({ value, onClick, placeholder }) => (
-        <div className={styles['search-filter__field']} onClick={onClick}>
-            <input
-                type="text"
-                value={value}
-                placeholder={placeholder}
-                readOnly
-                disabled={formLoading}
-            />
-            <img src={calendarIcon} alt="" className={styles.icon} />
-        </div>
-    );
+    useEffect(() => { setStartDateInput(dateStart ? formatDate(dateStart) : ''); }, [dateStart]);
+    useEffect(() => { setEndDateInput(dateEnd ? formatDate(dateEnd) : ''); }, [dateEnd]);
 
     return (
         <div className={styles['search-hero']} style={{ backgroundImage: `url(${searchBg})` }}>
@@ -124,96 +45,27 @@ const SearchHero = ({
                     </div>
 
                     <div className={styles['search-filter__inputs']}>
-                        <div className={styles['search-filter__inputs-left']}>
-                            <div className={styles['search-filter__field-wrapper']}>
-                                <div className={styles['search-filter__field']}>
-                                    <input
-                                        type="text"
-                                        placeholder="Откуда"
-                                        value={fromCity}
-                                        onChange={handleFromCityChange}
-                                        onFocus={() => setShowFromSuggestions(true)}
-                                        onBlur={() => setTimeout(() => setShowFromSuggestions(false), 200)}
-                                        required
-                                        disabled={formLoading}
-                                    />
-                                    <img src={locationIcon} alt="" className={styles.icon} />
-                                </div>
-                                {showFromSuggestions && fromSuggestions.length > 0 && (
-                                    <ul className={styles['suggestions-list']}>
-                                        {fromSuggestions.map(city => (
-                                            <li key={city._id} onMouseDown={() => handleSelectFrom(city)}>
-                                                {capitalizeEachWord(city.name)}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
+                        <DirectionInput
+                            fromCity={fromCity}
+                            setFromCity={setFromCity}
+                            toCity={toCity}
+                            setToCity={setToCity}
+                            formLoading={formLoading}
+                        />
 
-                            <button
-                                type="button"
-                                className={styles['search-filter__swap']}
-                                onClick={handleSwap}
-                                disabled={formLoading}
-                            >
-                                <img src={swapIcon} alt="Поменять" />
-                            </button>
-
-                            <div className={styles['search-filter__field-wrapper']}>
-                                <div className={styles['search-filter__field']}>
-                                    <input
-                                        type="text"
-                                        placeholder="Куда"
-                                        value={toCity}
-                                        onChange={handleToCityChange}
-                                        onFocus={() => setShowToSuggestions(true)}
-                                        onBlur={() => setTimeout(() => setShowToSuggestions(false), 200)}
-                                        required
-                                        disabled={formLoading}
-                                    />
-                                    <img src={locationIcon} alt="" className={styles.icon} />
-                                </div>
-                                {showToSuggestions && toSuggestions.length > 0 && (
-                                    <ul className={styles['suggestions-list']}>
-                                        {toSuggestions.map(city => (
-                                            <li key={city._id} onMouseDown={() => handleSelectTo(city)}>
-                                                {capitalizeEachWord(city.name)}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className={styles['search-filter__inputs-right']}>
-                            <DatePicker
-                                selected={dateStart}
-                                onChange={setDateStart}
-                                dateFormat="dd/MM/yy"
-                                placeholderText="ДД/ММ/ГГ"
-                                customInput={<CustomDateInput placeholder="ДД/ММ/ГГ" />}
-                                selectsStart
-                                startDate={dateStart}
-                                endDate={dateEnd}
-                                minDate={new Date()}
-                                disabled={formLoading}
-                                required
-                                locale="ru"
-                            />
-                            <DatePicker
-                                selected={dateEnd}
-                                onChange={setDateEnd}
-                                dateFormat="dd/MM/yy"
-                                placeholderText="ДД/ММ/ГГ"
-                                customInput={<CustomDateInput placeholder="ДД/ММ/ГГ" />}
-                                selectsEnd
-                                startDate={dateStart}
-                                endDate={dateEnd}
-                                minDate={dateStart || new Date()}
-                                disabled={formLoading}
-                                locale="ru"
-                            />
-                        </div>
+                        <DateRangePicker
+                            dateStart={dateStart}
+                            setDateStart={setDateStart}
+                            dateEnd={dateEnd}
+                            setDateEnd={setDateEnd}
+                            startDateInput={startDateInput}
+                            setStartDateInput={setStartDateInput}
+                            endDateInput={endDateInput}
+                            setEndDateInput={setEndDateInput}
+                            startInputRef={startInputRef}
+                            endInputRef={endInputRef}
+                            formLoading={formLoading}
+                        />
                     </div>
 
                     <div className={styles['search-filter__submit-wrapper']}>

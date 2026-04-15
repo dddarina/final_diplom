@@ -1,7 +1,7 @@
 .last_tickets {
   border-radius: 4px;
   padding: 0 20px 20px 0;
-  margin-top: 85px;
+  margin: 85px 0 85px;
 }
 
 .title {
@@ -67,33 +67,7 @@
 .amenity_icon {
   width: 20px;
   height: 20px;
-  filter: brightness(0.6);
-  /* серый цвет */
-}
-
-.coffee_icon {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.coffee_cup {
-  width: 18px;
-  height: 18px;
-  filter: brightness(1);
-}
-
-.coffee_line {
-  position: absolute;
-  bottom: 0;
-  left: -1px;
-  width: 16px;
-  height: 2px;
-  background-color: #aaa;
-  border-radius: 1px;
+  filter: brightness(0.6); 
 }
 
 .price {

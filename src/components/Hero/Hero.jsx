@@ -1,49 +1,74 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import DatePicker, { registerLocale } from 'react-datepicker'; 
-import ru from 'date-fns/locale/ru'; 
-import 'react-datepicker/dist/react-datepicker.css';
+import useCityAutocomplete from '../../hooks/useCityAutocomplete';
+import DirectionForm from './DirectionForm';
+import DateRangePicker from './DateRangePicker';
+import { formatDateForApi } from './heroUtils';
 import styles from './Hero.module.scss';
 
-import locationIcon from '../../assets/location-icon.svg';
-import calendarIcon from '../../assets/calendar-icon.svg';
-import swapIcon from '../../assets/swap-icon.svg';
-registerLocale('ru', ru);
 const API_BASE_URL = 'https://students.netoservices.ru/fe-diplom';
 
 const Hero = () => {
     const navigate = useNavigate();
-    const [fromCity, setFromCity] = useState('');
-    const [toCity, setToCity] = useState('');
+    const fromAutocomplete = useCityAutocomplete('');
+    const toAutocomplete = useCityAutocomplete('');
     const [dateStart, setDateStart] = useState(null);
     const [dateEnd, setDateEnd] = useState(null);
     const [loading, setLoading] = useState(false);
+    const startInputRef = useRef(null);
+    const endInputRef = useRef(null);
 
-    const handleSwap = () => {
-        setFromCity(toCity);
-        setToCity(fromCity);
+    const handleSelectFrom = (cityName) => {
+        if (toAutocomplete.value && cityName === toAutocomplete.value) {
+            alert('Город отправления не может совпадать с городом назначения');
+            return;
+        }
+        fromAutocomplete.handleSelect(cityName);
     };
 
-    const formatDateForApi = (date) => {
-        if (!date) return '';
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
+    const handleSelectTo = (cityName) => {
+        if (fromAutocomplete.value && cityName === fromAutocomplete.value) {
+            alert('Город назначения не может совпадать с городом отправления');
+            return;
+        }
+        toAutocomplete.handleSelect(cityName);
+    };
+
+    const handleSwap = () => {
+        const fromValue = fromAutocomplete.value;
+        const toValue = toAutocomplete.value;
+        if (fromValue === toValue) return;
+        fromAutocomplete.setValue(toValue);
+        toAutocomplete.setValue(fromValue);
+    };
+
+    const clearStartDate = () => {
+        setDateStart(null);
+        if (startInputRef.current) startInputRef.current.focus();
+    };
+
+    const clearEndDate = () => {
+        setDateEnd(null);
+        if (endInputRef.current) endInputRef.current.focus();
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!fromCity || !toCity || !dateStart) return;
+        if (!fromAutocomplete.value || !toAutocomplete.value || !dateStart) return;
+
+        if (fromAutocomplete.value === toAutocomplete.value) {
+            alert('Город отправления и город назначения не могут совпадать');
+            return;
+        }
 
         setLoading(true);
         try {
-            const fromResponse = await fetch(`${API_BASE_URL}/routes/cities?name=${encodeURIComponent(fromCity)}`);
+            const fromResponse = await fetch(`${API_BASE_URL}/routes/cities?name=${encodeURIComponent(fromAutocomplete.value)}`);
             const fromData = await fromResponse.json();
             if (!fromData.length) throw new Error('Город отправления не найден');
             const fromCityId = fromData[0]._id;
 
-            const toResponse = await fetch(`${API_BASE_URL}/routes/cities?name=${encodeURIComponent(toCity)}`);
+            const toResponse = await fetch(`${API_BASE_URL}/routes/cities?name=${encodeURIComponent(toAutocomplete.value)}`);
             const toData = await toResponse.json();
             if (!toData.length) throw new Error('Город назначения не найден');
             const toCityId = toData[0]._id;
@@ -51,7 +76,9 @@ const Hero = () => {
             const params = new URLSearchParams({
                 from_city_id: fromCityId,
                 to_city_id: toCityId,
-                date_start: formatDateForApi(dateStart), 
+                from_city_name: fromAutocomplete.value,
+                to_city_name: toAutocomplete.value,
+                date_start: formatDateForApi(dateStart),
             });
             if (dateEnd) params.append('date_end', formatDateForApi(dateEnd));
 
@@ -63,20 +90,6 @@ const Hero = () => {
         }
     };
 
-    const CustomDateInput = ({ value, onClick, placeholder }) => (
-        <div className={styles.inputWrapper} onClick={onClick}>
-            <input
-                type="text"
-                value={value}
-                placeholder={placeholder}
-                readOnly
-                className={styles.input} 
-                disabled={loading}
-            />
-            <img src={calendarIcon} alt="" className={styles.icon} />
-        </div>
-    );
-
     return (
         <section className={styles.hero}>
             <div className="container">
@@ -87,69 +100,27 @@ const Hero = () => {
                     <div className={styles.formWrapper}>
                         <form onSubmit={handleSubmit} className={styles.form}>
                             <h2>Направление</h2>
-                            <div className={styles.row}>
-                                <div className={styles.inputWrapper}>
-                                    <input
-                                        type="text"
-                                        placeholder="Откуда"
-                                        value={fromCity}
-                                        onChange={(e) => setFromCity(e.target.value)}
-                                        required
-                                        disabled={loading}
-                                    />
-                                    <img src={locationIcon} alt="" className={styles.icon} />
-                                </div>
-                                <button
-                                    type="button"
-                                    className={styles.swapButton}
-                                    onClick={handleSwap}
-                                    disabled={loading}
-                                >
-                                    <img src={swapIcon} alt="Поменять" />
-                                </button>
-                                <div className={styles.inputWrapper}>
-                                    <input
-                                        type="text"
-                                        placeholder="Куда"
-                                        value={toCity}
-                                        onChange={(e) => setToCity(e.target.value)}
-                                        required
-                                        disabled={loading}
-                                    />
-                                    <img src={locationIcon} alt="" className={styles.icon} />
-                                </div>
-                            </div>
+                            <DirectionForm
+                                fromAutocomplete={fromAutocomplete}
+                                toAutocomplete={toAutocomplete}
+                                handleSelectFrom={handleSelectFrom}
+                                handleSelectTo={handleSelectTo}
+                                handleSwap={handleSwap}
+                                loading={loading}
+                            />
 
                             <h2>Дата</h2>
-                            <div className={styles.row}>
-                                <DatePicker
-                                    selected={dateStart}
-                                    onChange={(date) => setDateStart(date)}
-                                    dateFormat="dd/MM/yy"
-                                    placeholderText="ДД/ММ/ГГ"
-                                    customInput={<CustomDateInput placeholder="ДД/ММ/ГГ" />}
-                                    selectsStart
-                                    startDate={dateStart}
-                                    endDate={dateEnd}
-                                    minDate={new Date()}
-                                    disabled={loading}
-                                    required
-                                    locale="ru"               
-                                />
-                                <DatePicker
-                                    selected={dateEnd}
-                                    onChange={(date) => setDateEnd(date)}
-                                    dateFormat="dd/MM/yy"
-                                    placeholderText="ДД/ММ/ГГ"
-                                    customInput={<CustomDateInput placeholder="ДД/ММ/ГГ" />}
-                                    selectsEnd
-                                    startDate={dateStart}
-                                    endDate={dateEnd}
-                                    minDate={dateStart || new Date()}
-                                    disabled={loading}
-                                    locale="ru"                
-                                />
-                            </div>
+                            <DateRangePicker
+                                dateStart={dateStart}
+                                setDateStart={setDateStart}
+                                dateEnd={dateEnd}
+                                setDateEnd={setDateEnd}
+                                clearStartDate={clearStartDate}
+                                clearEndDate={clearEndDate}
+                                startInputRef={startInputRef}
+                                endInputRef={endInputRef}
+                                loading={loading}
+                            />
 
                             <button type="submit" className={styles.submitButton} disabled={loading}>
                                 Найти билеты

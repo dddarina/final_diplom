@@ -1,12 +1,9 @@
 import styles from './TrainSelection.module.scss';
 import { extractWagonNumber, pluralizePeople } from './utils';
 import { SERVICE_PRICES } from './constants';
-import coffeeIcon from '../../assets/coffee-icon.svg';
-import wifiIcon from '../../assets/wifi-icon.svg';
-import acIcon from '../../assets/ac-icon.svg';
+import ServiceIcon from '../../components/ServiceIcon/ServiceIcon';
 import rubleIcon from '../../assets/ruble-sign.svg';
-import linensIcon from '../../assets/linens-icon.svg';
-
+import SeatMap from '../../components/SeatMap/SeatMap'
 const Coach = ({
     directionId,
     carriage,
@@ -24,13 +21,6 @@ const Coach = ({
         meal: false,
         linens: false
     };
-
-    const isSeatSelected = (seatIndex) =>
-        selectedSeats.some(
-            s => s.directionId === directionId && s.carriageId === carriage._id && s.seatIndex === seatIndex
-        );
-
-    const getSeatKey = (seatIndex) => `${directionId}-${carriage._id}-${seatIndex}`;
 
     const totalSeats = seats.length;
     const topSeats = Math.floor(totalSeats / 2);
@@ -120,29 +110,34 @@ const Coach = ({
                     <div className={styles['coach-col']}>
                         <div className={styles['coach-col-title']}>Обслуживание ФПК</div>
                         <div className={styles['coach-services-icons']}>
-                            <img
-                                src={acIcon}
-                                alt="Кондиционер"
-                                className={`${styles['service-icon']} ${getServiceClass('conditioner', hasConditioner)}`}
+                            <ServiceIcon
+                                type="conditioner"
+                                active={wagonServiceState.conditioner}
+                                disabled={!hasConditioner}
                                 onClick={() => handleServiceIconClick('conditioner', hasConditioner)}
+                                tooltip="кондиционер"
                             />
-                            <img
-                                src={wifiIcon}
-                                alt="Wi-Fi"
-                                className={`${styles['service-icon']} ${getServiceClass('wifi', hasWifi)}`}
+                            <ServiceIcon
+                                type="wifi"
+                                active={wagonServiceState.wifi}
+                                disabled={!hasWifi}
                                 onClick={() => handleServiceIconClick('wifi', hasWifi)}
+                                tooltip="Wi-Fi"
                             />
-                            <img
-                                src={linensIcon}
-                                alt="Бельё"
-                                className={`${styles['service-icon']} ${getServiceClass('linens', hasLinens)}`}
+                            <ServiceIcon
+                                type="linens"
+                                active={wagonServiceState.linens}
+                                included={linensIncluded}
+                                disabled={!hasLinens}
                                 onClick={() => handleServiceIconClick('linens', hasLinens)}
+                                tooltip="белье"
                             />
-                            <img
-                                src={coffeeIcon}
-                                alt="Питание"
-                                className={`${styles['service-icon']} ${getServiceClass('meal', hasMeal)}`}
+                            <ServiceIcon
+                                type="meal"
+                                active={wagonServiceState.meal}
+                                disabled={!hasMeal}
                                 onClick={() => handleServiceIconClick('meal', hasMeal)}
+                                tooltip="питание"
                             />
                         </div>
                         <div className={styles['people-choosing']}>
@@ -153,18 +148,15 @@ const Coach = ({
             </div>
 
             <div className={styles['coach-details']}>
-                <div className={styles['seats-grid']}>
-                    {seats.map(seat => (
-                        <button
-                            key={seat.index}
-                            className={`${styles['seat']} ${seat.available ? styles['available'] : styles['booked']} ${isSeatSelected(seat.index) ? styles['selected'] : ''}`}
-                            disabled={!seat.available}
-                            onClick={() => onSeatClick(directionId, carriage, seat)}
-                        >
-                            {seat.index}
-                        </button>
-                    ))}
-                </div>
+                <SeatMap
+                    classType={carriage.class_type}
+                    seats={seats}
+                    selectedSeats={selectedSeats}
+                    onSeatClick={onSeatClick}
+                    directionId={directionId}
+                    carriageId={carriage._id}
+                    carriage={carriage}
+                />
                 {wagonSelectedSeats.length > 0 && (
                     <div className={styles['coach-total-price']}>
                         <span className={styles['total-price-value']}>{wagonTotal}</span>

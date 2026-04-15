@@ -46,7 +46,6 @@
         font-size: 30px;
         font-weight: 300;
         padding-left: 10px;
-        color: $light;
     }
 }
 
@@ -55,16 +54,60 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 45px;
+    gap: 40px;
 }
 
+.directionRow {
+    gap: 0;
+}
+.dateRowSmallGap {
+  gap: 20px !important; 
+}
 .inputWrapper {
     position: relative;
-    min-width: 0;
+    width: 322px;
+    flex-shrink: 0;
+
+    .suggestions {
+        position: absolute;
+        top: 105%;
+        left: 0;
+        right: 0;
+        border-top: none;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 10;
+        list-style: none;
+        margin: 0;
+        padding: 14px 21px;
+        background: #F5F4F6;
+        box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+        border-radius: 3px;
+
+        li {
+            cursor: pointer;
+            padding: 5px 0;
+            margin: 0;
+            font-weight: 400;
+            font-size: 18px;
+            line-height: 21px;
+            text-transform: uppercase;
+            color: #292929;
+        }
+
+        .suggestionLoading {
+            color: #999;
+            cursor: default;
+
+            &:hover {
+                background: transparent;
+            }
+        }
+    }
 }
 
 .inputWrapper input {
-    max-width: 322px;
-    width: 322px;
+    width: 100%;
     padding: 16px 0 16px 21px;
     padding-right: 50px;
     border: none;
@@ -91,7 +134,7 @@
     transform: translateY(-50%);
     width: 30px;
     height: 30px;
-    object-fit: contain; 
+    object-fit: contain;
     pointer-events: none;
 }
 
@@ -107,7 +150,7 @@
     height: 35px;
     border-radius: 50%;
     transition: background-color 0.2s;
-    flex-shrink: 0; 
+    flex-shrink: 0;
 
     img {
         width: 20px;
@@ -127,7 +170,7 @@
 
 .submitButton {
     background-color: $primary;
-    color: #000;
+    color: $text;
     border: none;
     padding: 12px 30px;
     font-size: 24px;
@@ -138,7 +181,17 @@
     margin: 40px 0 20px auto;
     width: 323px;
     text-transform: uppercase;
-    box-shadow: 0px 0px 4px 4px rgba(0, 0, 0, 0.25);
+
+    &:hover {
+        box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    &:active {
+        border: 1px solid #FFA800;
+        filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
+        background-color: transparent;
+        color: #FFA800;
+    }
 }
 
 .progressBar {

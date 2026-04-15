@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styles from './Footer.module.scss';
 import iconPhone from '../../assets/phone.svg';
 import iconEmail from '../../assets/mail.svg';
@@ -10,11 +10,50 @@ import iconGoogle from '../../assets/google.svg';
 import iconFacebook from '../../assets/facebook.svg';
 import iconTwitter from '../../assets/twitter.svg';
 import arrowUpIcon from '../../assets/arrow-up.svg';
-
+import Popup from '../Popup/Popup'; 
 const Footer = () => {
+    const [email, setEmail] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupMessage, setPopupMessage] = useState('');
+
     const scrollToTop = (e) => {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleSubscribe = async (e) => {
+        e.preventDefault();
+        
+        const emailRegex = /^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/;
+        if (!email.trim() || !emailRegex.test(email)) {
+            setPopupMessage('Пожалуйста, введите корректный email адрес');
+            setShowPopup(true);
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            const response = await fetch(
+                `https://students.netoservices.ru/fe-diplom/subscribe?email=${encodeURIComponent(email)}`
+            );
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                setPopupMessage('Спасибо за подписку!');
+                setShowPopup(true);
+                setEmail('');
+            } else {
+                setPopupMessage(data.message || 'Ошибка при подписке. Попробуйте позже.');
+                setShowPopup(true);
+            }
+        } catch (error) {
+            console.error('Ошибка подписки:', error);
+            setPopupMessage('Не удалось подключиться к серверу. Проверьте соединение.');
+            setShowPopup(true);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -53,11 +92,20 @@ const Footer = () => {
 
                     <div className={styles.footerColumn}>
                         <h4>Подписка</h4>
-                        <form className={styles.subscribeForm}>
+                        <form className={styles.subscribeForm} onSubmit={handleSubscribe}>
                             <p>Будьте в курсе событий</p>
                             <div className={styles.formRow}>
-                                <input type="email" placeholder=" email" />
-                                <button type="submit">Отправить</button>
+                                <input
+                                    type="email"
+                                    placeholder="e-mail"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    disabled={isSubmitting}
+                                    required
+                                />
+                                <button type="submit" disabled={isSubmitting}>
+                                    {isSubmitting ? 'Отправка...' : 'Отправить'}
+                                </button>
                             </div>
                         </form>
 
@@ -114,6 +162,10 @@ const Footer = () => {
                     <div className={styles.footerCopyright}>2018 WEB</div>
                 </div>
             </div>
+
+            {showPopup && (
+                <Popup message={popupMessage} onClose={() => setShowPopup(false)} />
+            )}
         </footer>
     );
 };

@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './LastTickets.module.scss';
 import wifiIcon from '../../assets/wifi-icon.svg';
 import expressIcon from '../../assets/express-icon.svg';
-import coffeeCupIcon from '../../assets/coffee-cup.svg';
-import coffeeLineIcon from '../../assets/coffee-line.svg';
+import coffeeCupIcon from '../../assets/coffee-icon.svg'; 
 import rubleIcon from '../../assets/ruble-sign.svg';
 
 const API_BASE_URL = 'https://students.netoservices.ru/fe-diplom';
@@ -13,13 +12,6 @@ const formatCityName = (name) => {
   if (!name) return '';
   return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
 };
-
-const CoffeeIcon = () => (
-  <div className={styles.coffee_icon}>
-    <img src={coffeeCupIcon} alt="Питание" className={styles.coffee_cup} />
-    <img src={coffeeLineIcon} alt="" className={styles.coffee_line} />
-  </div>
-);
 
 const LastTickets = () => {
   const navigate = useNavigate();
@@ -98,7 +90,6 @@ const LastTickets = () => {
       <h3 className={styles.title}>Последние билеты</h3>
       <div className={styles.tickets_list}>
         {tickets.slice(0, 3).map((ticket, index) => {
-
           const departure = ticket.departure || ticket;
           if (!departure) return null;
           const fromCity = formatCityName(departure.from?.city?.name || '');
@@ -128,7 +119,7 @@ const LastTickets = () => {
                 <div className={styles.amenities}>
                   {haveWifi && <img src={wifiIcon} alt="Wi-Fi" className={styles.amenity_icon} />}
                   {isExpress && <img src={expressIcon} alt="Экспресс" className={styles.amenity_icon} />}
-                  <CoffeeIcon />
+                  <img src={coffeeCupIcon} alt="Питание" className={styles.amenity_icon} />
                 </div>
                 <div className={styles.price}>
                   <span className={styles.price_span}>от</span> {price.toLocaleString('ru-RU')} <img src={rubleIcon} alt="₽" className={styles.ruble_icon} />

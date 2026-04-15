@@ -26,6 +26,10 @@
     display: flex;
     flex-direction: column;
     width: 960px;
+
+    .train_card {
+        margin-bottom: 0;
+    }
 }
 
 .main-content {
@@ -73,30 +77,36 @@
 
 .content-block {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 0 20px 0 32px;
+    align-items: stretch;
+    padding: 0;
     position: relative;
-}
 
-.edit-wrapper::before {
-    content: '';
-    position: absolute;
-    left: 0; 
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    border-left: 1px dashed #E5E5E5;
-    pointer-events: none; 
-}
+    .payment-method-display {
+        padding: 44px 0 76px 32px;
+        font-size: 24px;
+        color: #292929;
+        flex: 1;
+    }
 
-.edit-wrapper {
-    position: relative;
-    justify-content: flex-end;
-    align-items: center;
-    padding-left: 22px;
-    display: flex;
-    padding-top: 55px;
+    .edit-wrapper {
+        position: relative;
+        display: flex;
+        align-items: end;
+        padding: 0 20px 21px 22px;
+        min-width: 200px;
+        justify-content: flex-end;
+
+        &::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            border-left: 1px dashed #E5E5E5;
+            pointer-events: none;
+        }
+    }
 }
 
 .edit-button {
@@ -107,12 +117,25 @@
     cursor: pointer;
     padding: 0 60px;
     font-size: 24px;
-    margin-bottom: 15px;
     font-weight: 700;
     transition: 0.2s;
 
     &:hover {
-        background-color: #f0f0f0;
+        box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    &:active {
+        border: none;
+        filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
+        background-color: #FFA800;
+        color:#292929;
+    }
+
+    &:disabled {
+        background-color: #928F94;
+        color: #FFFFFF;
+        cursor: not-allowed;
+        pointer-events: none;
     }
 }
 
@@ -120,6 +143,22 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+}
+
+.select_seats {
+    background: none;
+    border: 1px solid #292929;
+    border-radius: 5px;
+    color: #292929;
+    cursor: pointer;
+    padding: 0 60px;
+    font-size: 24px;
+    font-weight: 700;
+    transition: 0.2s;
+
+    &:hover {
+        background-color: #f0f0f0;
+    }
 }
 
 .train-left {
@@ -178,75 +217,139 @@
 }
 
 .passenger-item {
+    position: relative;
     display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 15px 0;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 61px 23px 25px 30px;
     border-bottom: 1px solid #E5E5E5;
 
     &:last-child {
         border-bottom: none;
     }
 
-    .passenger-icon {
-        width: 32px;
-        height: 32px;
-        object-fit: contain;
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 70%;
+        width: 1px;
+        border-left: 1px dashed #E5E5E5;
+        pointer-events: none;
+    }
+
+    .passenger {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 17px;
+
+        .passenger-icon {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+        }
+
+        .passenger-type {
+            font-weight: 400;
+            font-size: 18px;
+            line-height: 21px;
+            text-align: center;
+            color: #292929;
+        }
     }
 
     .passenger-info {
         flex: 1;
+        padding-left: 45px;
 
         .passenger-name {
+            margin-bottom: 10px;
+            font-weight: 400;
             font-size: 18px;
-            font-weight: 500;
+            line-height: 21px;
             color: #292929;
-            margin-bottom: 5px;
         }
 
         .passenger-details {
             display: flex;
-            gap: 20px;
-            font-size: 14px;
-            color: #666;
+            flex-direction: column;
+            gap: 5px;
+            font-weight: 400;
+            font-size: 18px;
+            line-height: 21px;
+            color: #928F94;
         }
     }
 
     .passenger-price {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 5px;
-        font-size: 18px;
+        font-size: 30px;
         font-weight: 700;
-        color: #FFA800;
+        color: #292929;
+        width: 100%;
         white-space: nowrap;
-    }
-}
+        margin-bottom: 28px;
 
-.payment-method-display {
-    font-size: 24px;
-    color: #292929;
-    padding: 10px 0;
+        .price-total {
+            color: #292929;
+            font-weight: 400;
+        }
+    }
+
+    .price-row {
+        display: flex;
+        gap: 7px;
+    }
+
+    .passenger-group {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: space-between;
+        min-width: 200px;
+    }
 }
 
 .confirm-wrapper {
     display: flex;
     justify-content: flex-end;
-    margin-top: 30px;
+    margin-top: 78px;
 }
 
 .confirm-button {
     background-color: #FFA800;
-    color: #fff;
     border-radius: 5px;
-    padding: 12px 30px;
-    font-size: 18px;
-    font-weight: 600;
+    padding: 17px 75px 16px;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 28px;
+    text-align: center;
+    text-transform: uppercase;
+    color: #FFFFFF;
     cursor: pointer;
     transition: 0.2s;
-    text-transform: uppercase;
+    margin-bottom: 181px;
 
     &:hover {
-        background-color: #FFA800;
+        box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    &:active {
+        border: 1px solid #FFA800;
+        filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
+        background-color: #FFFFFF;
+        color: #FFA800;
+    }
+
+    &:disabled {
+        background-color: #928F94;
+        color: #FFFFFF;
+        cursor: not-allowed;
+        pointer-events: none;
     }
 }

@@ -1,5 +1,6 @@
 .train_card {
   display: flex;
+  justify-content: space-between;
   height: auto;
   width: 959px;
   background-color: #fff;
@@ -7,6 +8,22 @@
   box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.3);
   margin-bottom: 25px;
   overflow: hidden;
+
+  &.no_margin {
+    margin-bottom: 0;
+  }
+
+  &.no_margin {
+    margin-bottom: 0;
+  }
+
+  &__amenities {
+    margin: 25px 10px 15px 0;
+
+    &.no_amenities_margin {
+      margin-top: 9px;
+    }
+  }
 
   &__left {
     width: 197px;
@@ -35,6 +52,7 @@
   &__route {
     flex-wrap: wrap;
     text-align: left;
+    justify-content: space-between;
     font-size: 16px;
     display: flex;
     font-weight: 400;
@@ -165,13 +183,24 @@
     cursor: pointer;
     text-decoration: none;
     transition: background-color 0.2s;
+
+    &:hover {
+      box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    &:active {
+      border: 1px solid #FFA800;
+      filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
+      background-color: transparent;
+      color: #FFA800;
+    }
   }
 }
 
 .train_card__center {
   display: grid;
   grid-template-columns: 1.4fr 1.4fr 2.2fr;
-  gap: 15px;
+  gap: 85px;
   padding: 49px 40px 85px 38px;
 }
 
@@ -237,14 +266,13 @@
 .train_card__amenities {
   display: flex;
   gap: 20px;
-  margin: 25px 10px 15px 0;
   justify-content: flex-end;
 }
 
 .amenity_icon {
   width: 20px;
   height: 20px;
-  filter: brightness(0.9); 
+  filter: brightness(0.9);
 }
 
 .seat_count {
@@ -297,7 +325,7 @@
 .coffee_cup {
   width: 18px;
   height: 18px;
-  filter: brightness(1); 
+  filter: brightness(1);
 }
 
 .coffee_line {
@@ -306,6 +334,6 @@
   left: -2px;
   width: 20px;
   height: 2px;
-  background-color: #928F94; 
+  background-color: #928F94;
   border-radius: 1px;
 }

@@ -19,8 +19,8 @@
     &::after {
         content: '';
         position: absolute;
-        left: -30px; 
-        right: -36px; 
+        left: -30px;
+        right: -36px;
         bottom: 0;
         height: 1px;
         background-color: #E5E5E5;
@@ -33,14 +33,14 @@
 }
 
 .filter_sidebar>div {
-    position: relative; 
+    position: relative;
 }
 
 .filter_sidebar>div:not(:last-child)::after {
     content: '';
     position: absolute;
-    left: -30px; 
-    right: -36px; 
+    left: -30px;
+    right: -36px;
     bottom: 0;
     height: 1px;
     background-color: #E5E5E5;
@@ -120,7 +120,7 @@
 .toggle_switch {
     width: 69px;
     height: 19px;
-    background-color: #fff; 
+    background-color: #fff;
     border-radius: 10px;
     position: relative;
     transition: background-color 0.2s;
@@ -243,7 +243,7 @@
     background-color: #FFA800;
     pointer-events: none;
     z-index: 1;
-    box-sizing: border-box; 
+    box-sizing: border-box;
     border-radius: 8px;
 }
 
@@ -321,7 +321,7 @@
 .direction_icon_wrapper img {
     width: 12px;
     height: 9px;
-    filter: brightness(0.5) saturate(0); 
+    filter: brightness(0.5) saturate(0);
 }
 
 .expand_btn {
@@ -335,6 +335,13 @@
         width: 20px;
         height: 20px;
         filter: brightness(0) invert(1);
+
+        &:hover {
+            filter: invert(73%) sepia(65%) saturate(500%) hue-rotate(340deg) brightness(3.2);
+        }
+        &:active {
+            filter: brightness(0.77);
+        }
     }
 }
 
@@ -376,7 +383,7 @@
     width: 299px;
     height: 10px;
     position: relative;
-    margin-bottom: 15px; 
+    margin-bottom: 15px;
 }
 
 
@@ -397,8 +404,8 @@
 
 .range_input.range_input_time {
     position: absolute;
-    top: -5px; 
-    left: -5px; 
+    top: -5px;
+    left: -5px;
     width: 104%;
     height: 18px;
     background: none;
@@ -413,7 +420,7 @@
         border-radius: 50%;
         cursor: pointer;
         pointer-events: auto;
-        margin-top: 0; 
+        margin-top: 0;
     }
 
     &::-moz-range-thumb {

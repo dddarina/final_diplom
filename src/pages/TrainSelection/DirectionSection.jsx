@@ -9,8 +9,6 @@ const DirectionSection = ({
     selectedSeats,
     services,
     onSeatClick,
-    onServiceChange,
-    totalPassengers,
     wagonServices,
     onToggleWagonService,
     totalOccupiedSeats
@@ -40,13 +38,13 @@ const DirectionSection = ({
                     </div>
 
                     <Coach
+                        key={item.coach._id}
                         directionId={directionId}
                         carriage={item.coach}
                         seats={item.seats}
                         selectedSeats={selectedSeats}
                         services={services}
                         onSeatClick={onSeatClick}
-                        onServiceChange={onServiceChange}
                         wagonServices={wagonServices}
                         onToggleWagonService={onToggleWagonService}
                         totalOccupiedSeats={totalOccupiedSeats}

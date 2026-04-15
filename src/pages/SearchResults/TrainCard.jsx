@@ -7,8 +7,7 @@ import arrowYellowIcon from '../../assets/yellow-arrow-card.svg';
 import rubleIcon from '../../assets/ruble-sign.svg';
 import wifiIcon from '../../assets/wifi-icon.svg';
 import expressIcon from '../../assets/express-icon.svg';
-import coffeeCupIcon from '../../assets/coffee-cup.svg';   
-import coffeeLineIcon from '../../assets/coffee-line.svg';  
+import coffeeCupIcon from '../../assets/coffee-icon.svg';
 
 const SeatCountWithTooltip = ({ count, top = 0, bottom = 0, side = 0 }) => {
     const [showTooltip, setShowTooltip] = useState(false);
@@ -32,14 +31,14 @@ const SeatCountWithTooltip = ({ count, top = 0, bottom = 0, side = 0 }) => {
     );
 };
 
-const CoffeeIcon = () => (
-    <div className={styles.coffee_icon}>
-        <img src={coffeeCupIcon} alt="Питание" className={styles.coffee_cup} />
-        <img src={coffeeLineIcon} alt="" className={styles.coffee_line} />
-    </div>
-);
-
-const TrainCard = ({ train }) => {
+const TrainCard = ({
+    train,
+    noMargin = false,
+    customButtonClass = '',
+    noAmenitiesMargin = false,
+    buttonText = 'Выбрать места',
+    onButtonClick = null,
+}) => {
     const { departure, arrival } = train;
 
     const formatTime = (timestamp) => {
@@ -122,17 +121,32 @@ const TrainCard = ({ train }) => {
             ))}
         </div>
     );
+    const renderButton = () => {
+        const buttonClassName = `${styles.train_card__select_button} ${customButtonClass}`;
+        if (onButtonClick) {
+            return (
+                <button className={buttonClassName} onClick={onButtonClick}>
+                    {buttonText}
+                </button>
+            );
+        }
 
+        const linkTo = `/train-selection?departureId=${departure._id}${arrival ? `&arrivalId=${arrival._id}` : ''}`;
+        return (
+            <Link to={linkTo} state={{ departure, arrival }} className={buttonClassName}>
+                {buttonText}
+            </Link>
+        );
+    };
     const departureSeatTypes = getAvailableSeatTypes(departure);
     const arrivalSeatTypes = arrival ? getAvailableSeatTypes(arrival) : null;
 
     const amenityIcons = [];
     if (departure.have_wifi) amenityIcons.push(<img key="wifi" src={wifiIcon} alt="Wi-Fi" className={styles.amenity_icon} />);
     if (departure.is_express) amenityIcons.push(<img key="express" src={expressIcon} alt="Экспресс" className={styles.amenity_icon} />);
-    amenityIcons.push(<CoffeeIcon key="meal" />);
-
+    amenityIcons.push(<img key="meal" src={coffeeCupIcon} alt="Питание" className={styles.amenity_icon} />);
     return (
-        <div className={styles.train_card}>
+        <div className={`${styles.train_card} ${noMargin ? styles.no_margin : ''}`}>
             <div className={styles.train_card__left}>
                 <img src={trainIcon} alt="Поезд" className={styles.train_card__train_icon} />
                 <div className={styles.train_card__train_name}>
@@ -209,18 +223,12 @@ const TrainCard = ({ train }) => {
                     )}
                 </div>
                 {amenityIcons.length > 0 && (
-                    <div className={styles.train_card__amenities}>
+                    <div className={`${styles.train_card__amenities} ${noAmenitiesMargin ? styles.no_amenities_margin : ''}`}>
                         {amenityIcons}
                     </div>
                 )}
                 <div className={styles.train_card__button_wrapper}>
-                    <Link
-                        to={`/train-selection?departureId=${departure._id}${arrival ? `&arrivalId=${arrival._id}` : ''}`}
-                        state={{ departure, arrival }} 
-                        className={styles.train_card__select_button}
-                    >
-                        Выбрать места
-                    </Link>
+                    {renderButton()}
                 </div>
             </div>
         </div>

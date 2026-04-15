@@ -73,10 +73,15 @@ const SearchResultsPage = () => {
     const dateStartParam = searchParams.get('date_start');
     const dateEndParam = searchParams.get('date_end');
 
-    useEffect(() => {
-        setDateStart(dateStartParam ? new Date(dateStartParam + 'T00:00:00') : null);
-        setDateEnd(dateEndParam ? new Date(dateEndParam + 'T00:00:00') : null);
-    }, [dateStartParam, dateEndParam]);
+useEffect(() => {
+    setDateStart(dateStartParam ? new Date(dateStartParam + 'T00:00:00') : null);
+    setDateEnd(dateEndParam ? new Date(dateEndParam + 'T00:00:00') : null);
+}, [dateStartParam, dateEndParam]);
+
+useEffect(() => {
+    setFromCity(searchParams.get('from_city_name') || '');
+    setToCity(searchParams.get('to_city_name') || '');
+}, [searchParams]);
 
     useEffect(() => {
         if (!fromCityId || !toCityId || !dateStartParam) return;
@@ -205,50 +210,7 @@ const SearchResultsPage = () => {
             setLoading(false);
         }
     };
-
-    const capitalizeEachWord = (str) => {
-        if (!str) return '';
-        return str.split(' ').map(word => {
-            if (word.length === 0) return word;
-            return word.toUpperCase();
-        }).join(' ');
-    };
-
-    const handleFromCityChange = (e) => {
-        setFromCity(capitalizeEachWord(e.target.value));
-    };
-
-    const handleToCityChange = (e) => {
-        setToCity(capitalizeEachWord(e.target.value));
-    };
-
-    const updateCityParams = (fromName, toName, fromId, toId) => {
-        const params = new URLSearchParams(searchParams);
-        if (fromName) params.set('from_city_name', fromName);
-        else params.delete('from_city_name');
-        if (toName) params.set('to_city_name', toName);
-        else params.delete('to_city_name');
-        if (fromId) params.set('from_city_id', fromId);
-        else params.delete('from_city_id');
-        if (toId) params.set('to_city_id', toId);
-        else params.delete('to_city_id');
-        navigate(`/search?${params.toString()}`, { replace: true });
-    };
-
-    // const handleSelectFrom = (city) => {
-    //     setFromCity(capitalizeEachWord(city.name));
-    //     setFromSuggestions([]);
-    //     setShowFromSuggestions(false);
-    //     updateCityParams(city.name, toCity, city._id, toCityId);
-    // };
-
-    // const handleSelectTo = (city) => {
-    //     setToCity(capitalizeEachWord(city.name));
-    //     setToSuggestions([]);
-    //     setShowToSuggestions(false);
-    //     updateCityParams(fromCity, city.name, fromCityId, city._id);
-    // };
-
+    
     const formatDateForApi = (date) => {
         if (!date) return '';
         const year = date.getFullYear();
@@ -309,11 +271,6 @@ const SearchResultsPage = () => {
             setFormLoading(false);
         }
     };
-
-    // const handleSwap = () => {
-    //     setFromCity(toCity);
-    //     setToCity(fromCity);
-    // };
 
     const handleTicketClick = (ticket) => {
         const departure = ticket.departure || ticket;

@@ -30,7 +30,7 @@
 .search-filter {
     background-color: rgba(41, 41, 41, 0.8);
     padding: 23px 35px 30px 45px;
-    margin: 0 auto 0 215px;
+    margin: 0 auto;
     width: 1490px;
     height: 323px;
     max-width: 1490px;
@@ -50,12 +50,12 @@
     }
 
     &__title-right {
-        padding-left: 30px;
+        padding-left: 52px;
     }
 
     &__inputs {
         display: flex;
-        gap: 30px;
+        gap: 35px;
         margin-bottom: 25px;
         flex-wrap: wrap;
     }
@@ -64,8 +64,9 @@
     &__inputs-right {
         display: flex;
         align-items: center;
-        gap: 33px;
-        min-width: 300px;
+        gap: 35px;
+        width: 683px;
+        flex-shrink: 0;
 
         .search-filter__field {
             position: relative;
@@ -152,11 +153,30 @@
         box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
         transition: background-color 0.2s;
 
-        &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        &:hover {
+            box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        &:active {
+            border: 1px solid #FFA800;
+            filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
+            background-color: transparent;
+            color: #FFA800;
         }
     }
+}
+
+.react-datepicker-wrapper,
+.react-datepicker__input-container {
+    display: block !important;
+    width: 100% !important;
+}
+
+.react-datepicker-popper {
+    transform: none !important;
+    will-change: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 .search-filter__inputs-left {
@@ -170,29 +190,37 @@
 
 .suggestions-list {
     position: absolute;
-    top: 110%;
+    top: 105%;
     left: 0;
     right: 0;
-    background-color: #F5F4F6;
-    border: 1px solid #ccc;
-    border-radius: 3px;
+    border-top: none;
     max-height: 200px;
-    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
     overflow-y: auto;
-    z-index: 1000;
+    z-index: 10;
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 14px 21px;
+    background: #F5F4F6;
+    box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+    border-radius: 3px;
 
     li {
-        padding: 15px 22px;
         cursor: pointer;
-        color: #292929;
-        font-size: 18px;
+        padding: 5px 0;
+        margin: 0;
         font-weight: 400;
+        font-size: 18px;
+        line-height: 21px;
+        text-transform: uppercase;
+        color: #292929;
+    }
+
+    .suggestionLoading {
+        color: #999;
+        cursor: default;
 
         &:hover {
-            background-color: #f0f0f0;
+            background: transparent;
         }
     }
 }

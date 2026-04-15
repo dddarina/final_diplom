@@ -3,6 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import SearchHero from '../../components/SearchHero/SearchHero';
 import ProgressSteps from '../../components/ProgressSteps/ProgressSteps';
 import TripDetailsSidebar from '../PassengerInfo/TripDetailsSidebar';
+import Popup from '../../components/Popup/Popup';
+import ContactForm from '../../components/ContactForm/ContactForm';
+import PaymentMethod from '../../components/PaymentMethod/PaymentMethod';
+import { validatePhone, validateEmail } from '../../utils/orderPaymentUtils';
 import styles from './OrderPayment.module.scss';
 
 const OrderPayment = () => {
@@ -20,25 +24,50 @@ const OrderPayment = () => {
     selectedSeats = [],
     departureInfo,
     arrivalInfo,
+    contact = null,
+    paymentMethod = null,
   } = location.state;
 
-  const [contactLastName, setContactLastName] = useState('');
-  const [contactFirstName, setContactFirstName] = useState('');
-  const [contactPatronymic, setContactPatronymic] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [selectedPayment, setSelectedPayment] = useState('cash');
-  const [error, setError] = useState('');
+  const [contactLastName, setContactLastName] = useState(contact?.lastName || '');
+  const [contactFirstName, setContactFirstName] = useState(contact?.firstName || '');
+  const [contactPatronymic, setContactPatronymic] = useState(contact?.patronymic || '');
+  const [contactPhone, setContactPhone] = useState(contact?.phone || '');
+  const [contactEmail, setContactEmail] = useState(contact?.email || '');
+  const [selectedPayment, setSelectedPayment] = useState(paymentMethod || 'cash');
+
+  const [showPopup, setShowPopup] = useState(false);
+  const [popupMessage, setPopupMessage] = useState('');
 
   const passengers = {
     adults: passengersData.filter(p => p.type === 'adult').length,
     children: passengersData.filter(p => p.type === 'child').length,
-    infants: passengersData.filter(p => p.type === 'infant').length
+    infants: passengersData.filter(p => p.type === 'infant').length,
   };
 
   const handleNext = () => {
-    if (!contactLastName || !contactFirstName || !contactPhone) {
-      setError('Заполните фамилию, имя и телефон');
+    if (!contactLastName.trim()) {
+      setPopupMessage('Поле «Фамилия» обязательно для заполнения!');
+      setShowPopup(true);
+      return;
+    }
+    if (!contactFirstName.trim()) {
+      setPopupMessage('Поле «Имя» обязательно для заполнения!');
+      setShowPopup(true);
+      return;
+    }
+    if (!contactPhone.trim()) {
+      setPopupMessage('Поле «Телефон» обязательно для заполнения!');
+      setShowPopup(true);
+      return;
+    }
+    if (!validatePhone(contactPhone)) {
+      setPopupMessage('Номер телефона должен содержать минимум 10 цифр.');
+      setShowPopup(true);
+      return;
+    }
+    if (contactEmail && !validateEmail(contactEmail)) {
+      setPopupMessage('Введите корректный e-mail (например, name@domain.ru).');
+      setShowPopup(true);
       return;
     }
 
@@ -50,11 +79,11 @@ const OrderPayment = () => {
         departureInfo,
         arrivalInfo,
         contact: {
-          lastName: contactLastName,
-          firstName: contactFirstName,
-          patronymic: contactPatronymic,
-          phone: contactPhone,
-          email: contactEmail,
+          lastName: contactLastName.trim(),
+          firstName: contactFirstName.trim(),
+          patronymic: contactPatronymic.trim(),
+          phone: contactPhone.trim(),
+          email: contactEmail.trim(),
         },
         paymentMethod: selectedPayment,
       },
@@ -68,12 +97,12 @@ const OrderPayment = () => {
         toCity={departureInfo?.to?.city?.name || ''}
         dateStart={departureInfo?.from?.datetime ? new Date(departureInfo.from.datetime * 1000) : null}
         dateEnd={arrivalInfo?.from?.datetime ? new Date(arrivalInfo.from.datetime * 1000) : null}
-        setFromCity={() => {}}
-        setToCity={() => {}}
-        setDateStart={() => {}}
-        setDateEnd={() => {}}
+        setFromCity={() => { }}
+        setToCity={() => { }}
+        setDateStart={() => { }}
+        setDateEnd={() => { }}
         formLoading={false}
-        onSubmit={() => {}}
+        onSubmit={() => { }}
       />
       <ProgressSteps activeStep={2} />
 
@@ -85,123 +114,38 @@ const OrderPayment = () => {
             passengers={passengers}
             selectedSeats={selectedSeats}
             totalPrice={totalPrice}
+            passengersData={passengersData}
           />
         </aside>
         <div className={styles['right-column']}>
           <div className={styles['main-content']}>
-            <div className={styles['payment-block']}>
-              <div className={styles['payment-title']}>
-                <h2>Персональные данные</h2>
-              </div>
-              <div className={styles['payment-details']}>
-                <div className={styles['contact-row']}>
-                  <div className={styles['form-group']}>
-                    <label>Фамилия</label>
-                    <input
-                      type="text"
-                      value={contactLastName}
-                      onChange={(e) => setContactLastName(e.target.value)}
-                      placeholder="Иванов"
-                      required
-                    />
-                  </div>
-                  <div className={styles['form-group']}>
-                    <label>Имя</label>
-                    <input
-                      type="text"
-                      value={contactFirstName}
-                      onChange={(e) => setContactFirstName(e.target.value)}
-                      placeholder="Иван"
-                      required
-                    />
-                  </div>
-                  <div className={styles['form-group']}>
-                    <label>Отчество</label>
-                    <input
-                      type="text"
-                      value={contactPatronymic}
-                      onChange={(e) => setContactPatronymic(e.target.value)}
-                      placeholder="Иванович"
-                    />
-                  </div>
-                </div>
-
-                <div className={styles['contact-row-contacts']}>
-                  <h3>Контактный телефон</h3>
-                  <div className={styles['form-group']}>
-                    <input
-                      type="tel"
-                      value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value)}
-                      placeholder="+7 ___ ___ __ __"
-                      required
-                    />
-                  </div>
-
-                  <h3>E-mail</h3>
-                  <div className={styles['form-group']}>
-                    <input
-                      type="email"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="inbox@gmail.ru"
-                    />
-                  </div>
-                </div>
-                <div className={styles['payment-dashed-divider']} />
-              </div>
-            </div>
-
-            <div className={styles['payment-block']}>
-              <div className={styles['payment-title']}>
-                <h2>Способ оплаты</h2>
-              </div>
-              <div className={styles['payment-options']}>
-                <div className={styles['payment-option']}>
-                  <label className={styles['radio-label']}>
-                    <input
-                      type="radio"
-                      name="payment"
-                      value="online"
-                      checked={selectedPayment === 'online'}
-                      onChange={() => setSelectedPayment('online')}
-                    />
-                    <span>Онлайн</span>
-                  </label>
-                  <div className={styles['online-methods']}>
-                    <span>Банковской картой</span>
-                    <span>PayPal</span>
-                    <span>Visa QIWI Wallet</span>
-                  </div>
-                </div>
-
-                <div className={styles['payment-dashed-divider']} />
-
-                <div className={styles['payment-option']}>
-                  <label className={styles['radio-label']}>
-                    <input
-                      type="radio"
-                      name="payment"
-                      value="cash"
-                      checked={selectedPayment === 'cash'}
-                      onChange={() => setSelectedPayment('cash')}
-                    />
-                    <span>Наличными</span>
-                  </label>
-                </div>
-              </div>
-            </div>
+            <ContactForm
+              contactLastName={contactLastName}
+              setContactLastName={setContactLastName}
+              contactFirstName={contactFirstName}
+              setContactFirstName={setContactFirstName}
+              contactPatronymic={contactPatronymic}
+              setContactPatronymic={setContactPatronymic}
+              contactPhone={contactPhone}
+              setContactPhone={setContactPhone}
+              contactEmail={contactEmail}
+              setContactEmail={setContactEmail}
+              formLoading={false}
+            />
+            <PaymentMethod
+              selectedPayment={selectedPayment}
+              setSelectedPayment={setSelectedPayment}
+            />
           </div>
-
-          {error && <div className={styles['error-message']}>{error}</div>}
-
           <div className={styles['action-buttons']}>
             <button className={styles['next-button']} onClick={handleNext}>
-              Далее
+              Купить билеты
             </button>
           </div>
         </div>
       </div>
+
+      {showPopup && <Popup message={popupMessage} onClose={() => setShowPopup(false)} />}
     </div>
   );
 };

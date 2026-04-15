@@ -67,17 +67,33 @@ export const getDurationParts = (seconds) => {
 };
 
 export const getSeatPrice = (carriage, seatIndex) => {
-    if (carriage.price) return carriage.price;
+    if (carriage.price && carriage.price > 0) return carriage.price;
 
     const classType = carriage.class_type;
-    if (classType === 'third' || classType === 'open' || classType === 'плацкарт') {
-        if (carriage.side_price && seatIndex > 50) return carriage.side_price;
-        if (seatIndex % 2 === 0) return carriage.bottom_price || carriage.price;
-        else return carriage.top_price || carriage.price;
+    const totalSeats = carriage.seats?.length || 0; 
+
+    if (classType === 'third') {
+        if (carriage.side_price && seatIndex >= 37) {
+            return carriage.side_price;
+        }
+        if (seatIndex % 2 === 0) {
+            return carriage.bottom_price || carriage.price || 0;
+        } else {
+            return carriage.top_price || carriage.price || 0;
+        }
     }
-    if (classType === 'second' || classType === 'compartment' || classType === 'купе') {
-        if (seatIndex % 2 === 0) return carriage.bottom_price || carriage.price;
-        else return carriage.top_price || carriage.price;
+
+    if (classType === 'second') {
+        if (seatIndex % 2 === 0) {
+            return carriage.bottom_price || carriage.price || 0;
+        } else {
+            return carriage.top_price || carriage.price || 0;
+        }
     }
+
+    if (classType === 'first') {
+        return carriage.bottom_price || carriage.price || 0;
+    }
+
     return carriage.price || 0;
 };

@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import ProgressSteps from '../../components/ProgressSteps/ProgressSteps';
 import FilterSidebar from '../../components/FilterSidebar/FilterSidebar';
 import LastTickets from '../../components/LastTictkets/LastTickets';
-import Footer from '../../components/Footer/Footer';
+import Popup from '../../components/Popup/Popup';
 import SearchHero from '../../components/SearchHero/SearchHero';
 import styles from './TrainSelection.module.scss';
 import TrainDirectionBlock from './TrainDirectionBlock';
@@ -24,8 +24,8 @@ const TrainSelection = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const departureId = searchParams.get('departureId');
-    const arrivalId = searchParams.get('arrivalId');
+    const departureId = location.state?.departure?._id || searchParams.get('departureId');
+    const arrivalId = location.state?.arrival?._id || searchParams.get('arrivalId');
 
     const [fromCity, setFromCity] = useState(() => searchParams.get('from_city_name') || '');
     const [toCity, setToCity] = useState(() => searchParams.get('to_city_name') || '');
@@ -56,7 +56,8 @@ const TrainSelection = () => {
     const [adultsError, setAdultsError] = useState('');
     const [childrenError, setChildrenError] = useState('');
     const [infantsError, setInfantsError] = useState('');
-
+    const [showPopup, setShowPopup] = useState(false);
+    const [popupMessage, setPopupMessage] = useState('');
     const totalPassengers = Number(adults) + Number(children);
 
     const totalOccupiedSeats = [...departureCarriages, ...arrivalCarriages].reduce((acc, carriageItem) => {
@@ -132,11 +133,11 @@ const TrainSelection = () => {
         }
     }, [departureCarriages]);
     useEffect(() => {
-    if (departureCarriages.length > 0) {
-        const types = departureCarriages.map(item => item.coach.class_type);
-        console.log('Типы вагонов "туда":', types);
-    }
-}, [departureCarriages]);
+        if (departureCarriages.length > 0) {
+            const types = departureCarriages.map(item => item.coach.class_type);
+            console.log('Типы вагонов "туда":', types);
+        }
+    }, [departureCarriages]);
 
     useEffect(() => {
         if (arrivalCarriages.length > 0 && arrivalAvailableTypes.length > 0) {
@@ -185,9 +186,11 @@ const TrainSelection = () => {
             });
         } else {
             if (!canSelectMoreInDirection(directionId)) {
-                alert(`Вы уже выбрали максимальное количество мест (${totalPassengers}) для этого направления.`);
+                setPopupMessage(`Вы уже выбрали максимальное количество мест (${totalPassengers}) для этого направления.`);
+                setShowPopup(true);
                 return;
             }
+
             const price = getSeatPrice(carriage, seat.index);
             const newSeat = {
                 key: seatKey,
@@ -254,6 +257,9 @@ const TrainSelection = () => {
 
     const handleNext = () => {
         if (!canProceed()) return;
+
+        const totalPrice = calculateTotalPrice();
+
         const seatsWithServices = selectedSeats.map(seat => ({
             ...seat,
             services: services[seat.key] || { linens: false, wifi: false },
@@ -267,16 +273,19 @@ const TrainSelection = () => {
                 return total;
             })(),
         }));
+
         navigate('/passenger-info', {
             state: {
                 selectedSeats: seatsWithServices,
                 passengers: { adults, children, infants },
                 departureInfo,
                 arrivalInfo,
+                wagonServices,
+                services,
+                totalPrice,
             }
         });
     };
-
     const validateAdults = (value) => {
         if (value === '') return 'Введите количество взрослых';
         const num = Number(value);
@@ -554,7 +563,9 @@ const TrainSelection = () => {
                     </button>
                 </div>
             </div>
-            <Footer />
+            {showPopup && (
+                <Popup message={popupMessage} onClose={() => setShowPopup(false)} />
+            )}
         </div>
     );
 };

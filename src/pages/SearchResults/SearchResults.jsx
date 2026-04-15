@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import TrainCard from './TrainCard';
+import CustomSelect from '../../components/CustomSelect/CustomSelect'; 
 import styles from './SearchResults.module.scss';
 
 const SearchResults = ({
@@ -93,6 +94,19 @@ const SearchResults = ({
   const totalPages = Math.ceil(sortedTrains.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedTrains = sortedTrains.slice(startIndex, startIndex + itemsPerPage);
+  
+  const getPaginationItems = (current, total) => {
+    if (total <= 3) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    return [1, 2, 3, '...', total];
+  };
+
+  const sortOptions = [
+    { value: 'time', label: 'времени' },
+    { value: 'price', label: 'стоимости' },
+    { value: 'duration', label: 'длительности' }
+  ];
 
   return (
     <div className={styles['search-results']}>
@@ -100,12 +114,11 @@ const SearchResults = ({
         <h2>найдено {filteredTrains.length}</h2>
         <div className={styles['sort-controls']}>
           <span>сортировать по</span>
-          <select value={sortBy} onChange={(e) => onSortChange(e.target.value)}>
-            <option value="time">времени</option>
-            <option value="price">стоимости</option>
-            <option value="duration">длительности</option>
-          </select>
-
+          <CustomSelect
+            options={sortOptions}
+            value={sortBy}
+            onChange={onSortChange}
+          />
           <span>показывать по: </span>
           <div className={styles['page-size-buttons']}>
             {[5, 10, 20].map(size => (
@@ -126,7 +139,6 @@ const SearchResults = ({
           return <TrainCard key={key} train={item} />;
         })}
       </div>
-
       {totalPages > 1 && (
         <div className={styles['pagination']}>
           <button
@@ -136,13 +148,14 @@ const SearchResults = ({
           >
             <span className={styles['pagination-arrow']}>←</span>
           </button>
-          {[...Array(totalPages).keys()].map((page) => (
+          {getPaginationItems(currentPage, totalPages).map((item, idx) => (
             <button
-              key={page + 1}
-              className={`${styles['pagination-button']} ${currentPage === page + 1 ? styles['active'] : ''}`}
-              onClick={() => onPageChange(page + 1)}
+              key={idx}
+              className={`${styles['pagination-button']} ${currentPage === item ? styles['active'] : ''}`}
+              onClick={() => typeof item === 'number' && onPageChange(item)}
+              disabled={item === '...'}
             >
-              {page + 1}
+              {item}
             </button>
           ))}
           <button
